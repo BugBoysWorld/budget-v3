@@ -1,0 +1,2 @@
+vendor_name,department,category,cost_center_code,gl_account_code,product_service,opex_or_capex,jan_amount,feb_amount,mar_amount,apr_amount,may_amount,jun_amount,jul_amount,aug_amount,sep_amount,oct_amount,nov_amount,dec_amount
+Acme Corp,Engineering,Software,1001,7100,SaaS License,opex,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000

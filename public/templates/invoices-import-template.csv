@@ -1,0 +1,2 @@
+vendor_name,department,category,amount,invoice_date,opex_or_capex,description,internal_invoice_number,vendor_invoice_number
+Acme Corp,Engineering,Software,1500.00,2025-03-15,opex,March SaaS invoice,INT-001,VND-2025-03
