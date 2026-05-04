@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Plus, ChevronLeft, ChevronRight, Upload } from 'lucide-react'
+import { Combobox } from '@/components/ui/combobox'
 import { ImportDialog } from '@/components/ImportDialog'
 
 function api(path, opts = {}) {
@@ -19,16 +20,6 @@ function Input({ className = '', ...props }) {
   )
 }
 
-function Select({ className = '', children, ...props }) {
-  return (
-    <select
-      className={`h-9 rounded-md border border-input bg-background px-3 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
-      {...props}
-    >
-      {children}
-    </select>
-  )
-}
 
 function Textarea({ className = '', ...props }) {
   return (
@@ -61,10 +52,7 @@ function ContractForm({ form, setForm, vendors, error, onSubmit, submitting }) {
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2 space-y-1">
           <label className="text-sm font-medium">Vendor *</label>
-          <Select value={form.vendor_id} onChange={e => setForm(f => ({ ...f, vendor_id: e.target.value }))} required className="w-full">
-            <option value="">Select vendor…</option>
-            {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
-          </Select>
+          <Combobox value={form.vendor_id} onChange={val => setForm(f => ({ ...f, vendor_id: val }))} options={vendors.map(v => ({ value: v.id, label: v.name }))} placeholder="Select vendor…" required className="w-full" />
         </div>
         <div className="col-span-2 space-y-1">
           <label className="text-sm font-medium">Product *</label>
@@ -245,17 +233,8 @@ export default function Contracts() {
         <CardContent className="pt-4">
           <div className="flex flex-wrap gap-3">
             <Input placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)} className="w-48" />
-            <Select value={vendorFilter} onChange={e => setVendorFilter(e.target.value)} className="w-48">
-              <option value="">All vendors</option>
-              {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
-            </Select>
-            <Select value={expiringMonths} onChange={e => setExpiringMonths(e.target.value)} className="w-56">
-              <option value="">All expiration dates</option>
-              <option value="3">Expiring within 3 months</option>
-              <option value="6">Expiring within 6 months</option>
-              <option value="12">Expiring within 12 months</option>
-              <option value="18">Expiring within 18 months</option>
-            </Select>
+            <Combobox value={vendorFilter} onChange={val => setVendorFilter(val)} options={[{ value: '', label: 'All vendors' }, ...vendors.map(v => ({ value: v.id, label: v.name }))]} className="w-48" />
+            <Combobox value={expiringMonths} onChange={val => setExpiringMonths(val)} options={[{ value: '', label: 'All expiration dates' }, { value: '3', label: 'Expiring within 3 months' }, { value: '6', label: 'Expiring within 6 months' }, { value: '12', label: 'Expiring within 12 months' }, { value: '18', label: 'Expiring within 18 months' }]} className="w-56" />
           </div>
         </CardContent>
       </Card>

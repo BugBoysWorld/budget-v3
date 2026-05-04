@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Combobox } from '@/components/ui/combobox'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from 'recharts'
@@ -168,37 +169,30 @@ export default function Dashboard() {
               </button>
             ))}
           </div>
-          <select
-            value={deptFilter}
-            onChange={e => selectDept(e.target.value)}
-            className="text-sm border rounded px-2 py-1"
-          >
-            <option value="">All Departments</option>
-            {departments.map(d => (
-              <option key={d.id} value={d.id}>{d.name}</option>
-            ))}
-          </select>
-          <div className="flex items-center gap-1 border rounded-full p-0.5 bg-muted text-sm">
-            <button
-              onClick={() => toggleYtd(true)}
-              className={`px-3 py-1 rounded-full font-medium transition-colors ${
-                ytdMode ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              YTD
-            </button>
-            <button
-              onClick={() => toggleYtd(false)}
-              className={`px-3 py-1 rounded-full font-medium transition-colors ${
-                !ytdMode ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Full Year
-            </button>
+          <Combobox value={deptFilter} onChange={val => selectDept(val)} options={[{ value: '', label: 'All Departments' }, ...departments.map(d => ({ value: d.id, label: d.name }))]} className="w-48" />
+          <div className="flex flex-col items-end gap-0.5">
+            <div className="flex items-center gap-1 border rounded-full p-0.5 bg-muted text-sm">
+              <button
+                onClick={() => toggleYtd(true)}
+                className={`px-3 py-1 rounded-full font-medium transition-colors ${
+                  ytdMode ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                YTD
+              </button>
+              <button
+                onClick={() => toggleYtd(false)}
+                className={`px-3 py-1 rounded-full font-medium transition-colors ${
+                  !ytdMode ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Full Year
+              </button>
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {ytdMode ? `Viewing: ${ytdLabel()}` : 'Viewing: Full Year'}
+            </span>
           </div>
-          {ytdMode && (
-            <span className="text-xs text-muted-foreground">Viewing: {ytdLabel()}</span>
-          )}
         </div>
       </div>
 

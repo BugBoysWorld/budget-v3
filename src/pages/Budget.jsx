@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Plus, ChevronLeft, ChevronRight, Copy, Lock, ClipboardList, Upload } from 'lucide-react'
+import { Combobox } from '@/components/ui/combobox'
 import { pivotCommitments, totalCommitments } from '@/lib/commitments'
 import { ImportDialog } from '@/components/ImportDialog'
 
@@ -20,16 +21,6 @@ function Input({ className = '', ...props }) {
   )
 }
 
-function Select({ className = '', children, ...props }) {
-  return (
-    <select
-      className={`h-9 rounded-md border border-input bg-background px-3 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
-      {...props}
-    >
-      {children}
-    </select>
-  )
-}
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -58,7 +49,24 @@ function SortTh({ label, field, sort, sortDir, onSort, className = '' }) {
 }
 
 function LineItemForm({ form, setForm, vendors, departments, categories, costCenters, glAccounts, contracts, error, onSubmit, submitting, onCancel }) {
+  const [fullYearAmt, setFullYearAmt] = useState('')
+  const [splitEvenly, setSplitEvenly] = useState(false)
   const totalAmt = MONTHS.reduce((sum, m) => sum + parseFloat(form[`${m}_amount`] || 0), 0)
+
+  function applySplit(amount) {
+    const monthly = Math.round((parseFloat(amount) / 12) * 100) / 100
+    setForm(f => ({ ...f, ...Object.fromEntries(MONTHS.map(m => [`${m}_amount`, String(monthly)])) }))
+  }
+
+  function handleFullYearChange(val) {
+    setFullYearAmt(val)
+    if (splitEvenly && val !== '') applySplit(val)
+  }
+
+  function handleSplitToggle(checked) {
+    setSplitEvenly(checked)
+    if (checked && fullYearAmt !== '') applySplit(fullYearAmt)
+  }
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
@@ -67,17 +75,11 @@ function LineItemForm({ form, setForm, vendors, departments, categories, costCen
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
           <label className="text-sm font-medium">Department *</label>
-          <Select value={form.department_id} onChange={e => setForm(f => ({ ...f, department_id: e.target.value }))} required className="w-full">
-            <option value="">Select…</option>
-            {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </Select>
+          <Combobox value={form.department_id} onChange={val => setForm(f => ({ ...f, department_id: val }))} options={departments.map(d => ({ value: d.id, label: d.name }))} placeholder="Select…" required className="w-full" />
         </div>
         <div className="space-y-1">
           <label className="text-sm font-medium">Vendor *</label>
-          <Select value={form.vendor_id} onChange={e => setForm(f => ({ ...f, vendor_id: e.target.value }))} required className="w-full">
-            <option value="">Select…</option>
-            {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
-          </Select>
+          <Combobox value={form.vendor_id} onChange={val => setForm(f => ({ ...f, vendor_id: val }))} options={vendors.map(v => ({ value: v.id, label: v.name }))} placeholder="Select…" required className="w-full" />
         </div>
         <div className="col-span-2 space-y-1">
           <label className="text-sm font-medium">Product / Service *</label>
@@ -85,38 +87,23 @@ function LineItemForm({ form, setForm, vendors, departments, categories, costCen
         </div>
         <div className="space-y-1">
           <label className="text-sm font-medium">Category *</label>
-          <Select value={form.category_id} onChange={e => setForm(f => ({ ...f, category_id: e.target.value }))} required className="w-full">
-            <option value="">Select…</option>
-            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </Select>
+          <Combobox value={form.category_id} onChange={val => setForm(f => ({ ...f, category_id: val }))} options={categories.map(c => ({ value: c.id, label: c.name }))} placeholder="Select…" required className="w-full" />
         </div>
         <div className="space-y-1">
           <label className="text-sm font-medium">OpEx / CapEx *</label>
-          <Select value={form.opex_or_capex} onChange={e => setForm(f => ({ ...f, opex_or_capex: e.target.value }))} className="w-full">
-            <option value="opex">OpEx</option>
-            <option value="capex">CapEx</option>
-          </Select>
+          <Combobox value={form.opex_or_capex} onChange={val => setForm(f => ({ ...f, opex_or_capex: val }))} options={[{ value: 'opex', label: 'OpEx' }, { value: 'capex', label: 'CapEx' }]} className="w-full" />
         </div>
         <div className="space-y-1">
           <label className="text-sm font-medium">Cost Center *</label>
-          <Select value={form.cost_center_id} onChange={e => setForm(f => ({ ...f, cost_center_id: e.target.value }))} required className="w-full">
-            <option value="">Select…</option>
-            {costCenters.map(c => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}
-          </Select>
+          <Combobox value={form.cost_center_id} onChange={val => setForm(f => ({ ...f, cost_center_id: val }))} options={costCenters.map(c => ({ value: c.id, label: `${c.code} — ${c.name}` }))} placeholder="Select…" required className="w-full" />
         </div>
         <div className="space-y-1">
           <label className="text-sm font-medium">GL Account *</label>
-          <Select value={form.gl_account_id} onChange={e => setForm(f => ({ ...f, gl_account_id: e.target.value }))} required className="w-full">
-            <option value="">Select…</option>
-            {glAccounts.map(g => <option key={g.id} value={g.id}>{g.code} — {g.name}</option>)}
-          </Select>
+          <Combobox value={form.gl_account_id} onChange={val => setForm(f => ({ ...f, gl_account_id: val }))} options={glAccounts.map(g => ({ value: g.id, label: `${g.code} — ${g.name}` }))} placeholder="Select…" required className="w-full" />
         </div>
         <div className="col-span-2 space-y-1">
           <label className="text-sm font-medium">Contract (optional)</label>
-          <Select value={form.contract_id} onChange={e => setForm(f => ({ ...f, contract_id: e.target.value }))} className="w-full">
-            <option value="">None</option>
-            {contracts.map(c => <option key={c.id} value={c.id}>{c.vendor_name} — {c.product}</option>)}
-          </Select>
+          <Combobox value={form.contract_id} onChange={val => setForm(f => ({ ...f, contract_id: val }))} options={[{ value: '', label: 'None' }, ...contracts.map(c => ({ value: c.id, label: `${c.vendor_name} — ${c.product}` }))]} placeholder="None" className="w-full" />
         </div>
       </div>
 
@@ -124,6 +111,29 @@ function LineItemForm({ form, setForm, vendors, departments, categories, costCen
         <div className="flex items-center justify-between mb-2">
           <label className="text-sm font-medium">Monthly amounts</label>
           <span className="text-sm text-muted-foreground">Total: ${fmt(totalAmt)}</span>
+        </div>
+        <div className="flex items-center gap-4 mb-3">
+          <div className="space-y-1">
+            <label className="text-xs text-muted-foreground">Full year amount</label>
+            <Input
+              type="number"
+              min="0"
+              step="0.01"
+              value={fullYearAmt}
+              onChange={e => handleFullYearChange(e.target.value)}
+              placeholder="0.00"
+              className="w-40"
+            />
+          </div>
+          <label className="flex items-center gap-2 text-sm cursor-pointer pt-4">
+            <input
+              type="checkbox"
+              checked={splitEvenly}
+              onChange={e => handleSplitToggle(e.target.checked)}
+              className="rounded"
+            />
+            Split evenly
+          </label>
         </div>
         <div className="grid grid-cols-4 gap-2">
           {MONTHS.map((m, i) => (
@@ -470,23 +480,10 @@ export default function Budget() {
           <Card>
             <CardContent className="pt-4">
               <div className="flex flex-wrap gap-3">
-                <Select value={deptFilter} onChange={e => setDeptFilter(e.target.value)} className="w-48">
-                  <option value="">All departments</option>
-                  {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-                </Select>
-                <Select value={vendorFilter} onChange={e => setVendorFilter(e.target.value)} className="w-48">
-                  <option value="">All vendors</option>
-                  {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
-                </Select>
-                <Select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)} className="w-48">
-                  <option value="">All categories</option>
-                  {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </Select>
-                <Select value={opexFilter} onChange={e => setOpexFilter(e.target.value)} className="w-40">
-                  <option value="">OpEx + CapEx</option>
-                  <option value="opex">OpEx only</option>
-                  <option value="capex">CapEx only</option>
-                </Select>
+                <Combobox value={deptFilter} onChange={val => setDeptFilter(val)} options={[{ value: '', label: 'All departments' }, ...departments.map(d => ({ value: d.id, label: d.name }))]} className="w-48" />
+                <Combobox value={vendorFilter} onChange={val => setVendorFilter(val)} options={[{ value: '', label: 'All vendors' }, ...vendors.map(v => ({ value: v.id, label: v.name }))]} className="w-48" />
+                <Combobox value={categoryFilter} onChange={val => setCategoryFilter(val)} options={[{ value: '', label: 'All categories' }, ...categories.map(c => ({ value: c.id, label: c.name }))]} className="w-48" />
+                <Combobox value={opexFilter} onChange={val => setOpexFilter(val)} options={[{ value: '', label: 'OpEx + CapEx' }, { value: 'opex', label: 'OpEx only' }, { value: 'capex', label: 'CapEx only' }]} className="w-40" />
               </div>
             </CardContent>
           </Card>
@@ -613,10 +610,7 @@ export default function Budget() {
             </p>
             <div className="space-y-1">
               <label className="text-sm font-medium">Copy from *</label>
-              <Select value={copySourceId} onChange={e => setCopySourceId(e.target.value)} required className="w-full">
-                <option value="">Select year…</option>
-                {otherYears.map(y => <option key={y.id} value={y.id}>{y.year}</option>)}
-              </Select>
+              <Combobox value={copySourceId} onChange={val => setCopySourceId(val)} options={otherYears.map(y => ({ value: y.id, label: String(y.year) }))} placeholder="Select year…" required className="w-full" />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setCopyOpen(false)}>Cancel</Button>

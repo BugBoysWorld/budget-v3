@@ -3,6 +3,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { FileText } from 'lucide-react'
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
 
@@ -241,7 +242,7 @@ function TenantsTab() {
 function VendorsTab() {
   const [vendors, setVendors] = useState([])
   const [search, setSearch] = useState('')
-  const [form, setForm] = useState({ name: '', contact_email: '', contact_phone: '', contact_address: '' })
+  const [form, setForm] = useState({ name: '', contact_email: '', contact_phone: '', contact_address: '', account_number: '', notes: '' })
   const [editId, setEditId] = useState(null)
   const [editForm, setEditForm] = useState({})
   const [error, setError] = useState('')
@@ -259,7 +260,7 @@ function VendorsTab() {
     const r = await api('/api/vendors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) })
     const data = await r.json()
     if (!r.ok) { setError(data.error); return }
-    setForm({ name: '', contact_email: '', contact_phone: '', contact_address: '' })
+    setForm({ name: '', contact_email: '', contact_phone: '', contact_address: '', account_number: '', notes: '' })
     load()
   }
 
@@ -291,6 +292,14 @@ function VendorsTab() {
               <Input placeholder="Email" value={form.contact_email} onChange={e => setForm(f => ({ ...f, contact_email: e.target.value }))} />
               <Input placeholder="Phone" value={form.contact_phone} onChange={e => setForm(f => ({ ...f, contact_phone: e.target.value }))} />
               <Input placeholder="Address" value={form.contact_address} onChange={e => setForm(f => ({ ...f, contact_address: e.target.value }))} className="col-span-2" />
+              <Input placeholder="Account number" value={form.account_number} onChange={e => setForm(f => ({ ...f, account_number: e.target.value }))} className="col-span-2" />
+              <textarea
+                placeholder="Notes"
+                value={form.notes}
+                onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+                rows={3}
+                className="col-span-2 rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
+              />
               <Button type="submit" size="sm" className="col-span-2 w-fit">Add vendor</Button>
             </form>
           </CardContent>
@@ -302,6 +311,7 @@ function VendorsTab() {
           <thead className="bg-muted/50">
             <tr>
               <th className="text-left py-2 px-4 font-medium">Name</th>
+              <th className="text-left py-2 px-4 font-medium">Account #</th>
               <th className="text-left py-2 px-4 font-medium">Email</th>
               <th className="text-left py-2 px-4 font-medium">Phone</th>
               {can('can_manage_tenant') && <th className="py-2 px-4" />}
@@ -312,12 +322,20 @@ function VendorsTab() {
               <tr key={v.id} className="border-t hover:bg-muted/30">
                 {editId === v.id ? (
                   <>
-                    <td className="py-1 px-2" colSpan={3}>
+                    <td className="py-1 px-2" colSpan={4}>
                       <div className="grid grid-cols-2 gap-1">
                         <Input value={editForm.name} onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))} placeholder="Name *" className="col-span-2 h-8" />
                         <Input value={editForm.contact_email || ''} onChange={e => setEditForm(f => ({ ...f, contact_email: e.target.value }))} placeholder="Email" className="h-8" />
                         <Input value={editForm.contact_phone || ''} onChange={e => setEditForm(f => ({ ...f, contact_phone: e.target.value }))} placeholder="Phone" className="h-8" />
                         <Input value={editForm.contact_address || ''} onChange={e => setEditForm(f => ({ ...f, contact_address: e.target.value }))} placeholder="Address" className="col-span-2 h-8" />
+                        <Input value={editForm.account_number || ''} onChange={e => setEditForm(f => ({ ...f, account_number: e.target.value }))} placeholder="Account number" className="col-span-2 h-8" />
+                        <textarea
+                          value={editForm.notes || ''}
+                          onChange={e => setEditForm(f => ({ ...f, notes: e.target.value }))}
+                          placeholder="Notes"
+                          rows={3}
+                          className="col-span-2 rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
+                        />
                       </div>
                     </td>
                     <td className="py-1 px-2 whitespace-nowrap">
@@ -327,7 +345,18 @@ function VendorsTab() {
                   </>
                 ) : (
                   <>
-                    <td className="py-2 px-4 font-medium">{v.name}</td>
+                    <td className="py-2 px-4 font-medium">
+                      <span className="flex items-center gap-1.5">
+                        {v.name}
+                        {v.notes && (
+                          <FileText
+                            className="h-3.5 w-3.5 text-muted-foreground shrink-0 cursor-help"
+                            title={v.notes}
+                          />
+                        )}
+                      </span>
+                    </td>
+                    <td className="py-2 px-4 text-muted-foreground">{v.account_number || '—'}</td>
                     <td className="py-2 px-4 text-muted-foreground">{v.contact_email || '—'}</td>
                     <td className="py-2 px-4 text-muted-foreground">{v.contact_phone || '—'}</td>
                     {can('can_manage_tenant') && (
@@ -343,7 +372,7 @@ function VendorsTab() {
               </tr>
             ))}
             {vendors.length === 0 && (
-              <tr><td colSpan={4} className="py-6 text-center text-muted-foreground text-sm">No vendors found.</td></tr>
+              <tr><td colSpan={5} className="py-6 text-center text-muted-foreground text-sm">No vendors found.</td></tr>
             )}
           </tbody>
         </table>

@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Download } from 'lucide-react'
+import { Combobox } from '@/components/ui/combobox'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
@@ -33,14 +34,7 @@ function FilterBar({ budgetYears, selectedYearId, onYearChange, departments, dep
           </button>
         ))}
       </div>
-      <select
-        value={deptFilter}
-        onChange={e => onDeptChange(e.target.value)}
-        className="text-sm border rounded px-2 py-1"
-      >
-        <option value="">All Departments</option>
-        {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-      </select>
+      <Combobox value={deptFilter} onChange={val => onDeptChange(val)} options={[{ value: '', label: 'All Departments' }, ...departments.map(d => ({ value: d.id, label: d.name }))]} className="w-48" />
     </div>
   )
 }
@@ -377,16 +371,7 @@ function LineItemDrawer({ lineItem, selectedYearId, onClose }) {
           <div>
             <div className="flex items-center justify-between mb-2">
               <h4 className="text-sm font-semibold">Invoices</h4>
-              <select
-                value={monthFilter}
-                onChange={e => setMonthFilter(e.target.value)}
-                className="text-xs border rounded px-2 py-1"
-              >
-                <option value="">All Months</option>
-                {MONTH_NAMES.map((name, i) => (
-                  <option key={i + 1} value={i + 1}>{name}</option>
-                ))}
-              </select>
+              <Combobox value={String(monthFilter)} onChange={val => setMonthFilter(val)} options={[{ value: '', label: 'All Months' }, ...MONTH_NAMES.map((name, i) => ({ value: String(i + 1), label: name }))]} className="w-36" />
             </div>
             {drawerData.invoices.length === 0 ? (
               <p className="text-sm text-muted-foreground py-4 text-center">No invoices found.</p>
@@ -581,16 +566,7 @@ function CategoryDrawer({ category, selectedYearId, onClose }) {
           <div>
             <div className="flex items-center justify-between mb-2">
               <h4 className="text-sm font-semibold">Invoices</h4>
-              <select
-                value={monthFilter}
-                onChange={e => setMonthFilter(e.target.value)}
-                className="text-xs border rounded px-2 py-1"
-              >
-                <option value="">All Months</option>
-                {MONTH_NAMES.map((name, i) => (
-                  <option key={i + 1} value={i + 1}>{name}</option>
-                ))}
-              </select>
+              <Combobox value={String(monthFilter)} onChange={val => setMonthFilter(val)} options={[{ value: '', label: 'All Months' }, ...MONTH_NAMES.map((name, i) => ({ value: String(i + 1), label: name }))]} className="w-36" />
             </div>
             {drawerData.invoices.length === 0 ? (
               <p className="text-sm text-muted-foreground py-4 text-center">No invoices found.</p>
@@ -774,10 +750,7 @@ function LineItemDrawerContent({ lineItem, selectedYearId }) {
       <div>
         <div className="flex items-center justify-between mb-2">
           <h4 className="text-sm font-semibold">Invoices</h4>
-          <select value={monthFilter} onChange={e => setMonthFilter(e.target.value)} className="text-xs border rounded px-2 py-1">
-            <option value="">All Months</option>
-            {MONTH_NAMES.map((name, i) => <option key={i + 1} value={i + 1}>{name}</option>)}
-          </select>
+          <Combobox value={String(monthFilter)} onChange={val => setMonthFilter(val)} options={[{ value: '', label: 'All Months' }, ...MONTH_NAMES.map((name, i) => ({ value: String(i + 1), label: name }))]} className="w-36" />
         </div>
         {drawerData.invoices.length === 0 ? (
           <p className="text-sm text-muted-foreground py-4 text-center">No invoices found.</p>
@@ -913,27 +886,29 @@ export default function Reports() {
             deptFilter={deptFilter}
             onDeptChange={handleDeptChange}
           />
-          <div className="flex items-center gap-1 border rounded-full p-0.5 bg-muted text-sm">
-            <button
-              onClick={() => setYtdMode(true)}
-              className={`px-3 py-1 rounded-full font-medium transition-colors ${
-                ytdMode ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              YTD
-            </button>
-            <button
-              onClick={() => setYtdMode(false)}
-              className={`px-3 py-1 rounded-full font-medium transition-colors ${
-                !ytdMode ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Full Year
-            </button>
+          <div className="flex flex-col items-end gap-0.5">
+            <div className="flex items-center gap-1 border rounded-full p-0.5 bg-muted text-sm">
+              <button
+                onClick={() => setYtdMode(true)}
+                className={`px-3 py-1 rounded-full font-medium transition-colors ${
+                  ytdMode ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                YTD
+              </button>
+              <button
+                onClick={() => setYtdMode(false)}
+                className={`px-3 py-1 rounded-full font-medium transition-colors ${
+                  !ytdMode ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Full Year
+              </button>
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {ytdMode ? `Viewing: Jan–${MONTH_NAMES[CURRENT_MONTH - 1]}` : 'Viewing: Full Year'}
+            </span>
           </div>
-          {ytdMode && (
-            <span className="text-xs text-muted-foreground">Viewing: Jan–{MONTH_NAMES[CURRENT_MONTH - 1]}</span>
-          )}
           <ExportButton view={csvView} selectedYearId={selectedYearId} deptFilter={deptFilter} ytdMode={ytdMode} />
         </div>
       </div>

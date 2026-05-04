@@ -25,7 +25,7 @@ export async function listVendors(req, env) {
   const { limit, offset, search } = paginate(new URL(req.url))
   const like = `%${search}%`
   const { results } = await env.DB.prepare(
-    `SELECT id, name, contact_email, contact_phone, contact_address, created_at
+    `SELECT id, name, contact_email, contact_phone, contact_address, account_number, notes, created_at
      FROM vendors WHERE tenant_id = ? AND name LIKE ?
      ORDER BY name LIMIT ? OFFSET ?`
   ).bind(tid, like, limit, offset).all()
@@ -36,12 +36,12 @@ export async function createVendor(req, env) {
   const { error } = await requirePermission(req, env, 'can_manage_tenant')
   if (error) return error
   const tid = await tenantId(req, env)
-  const { name, contact_email, contact_phone, contact_address } = await req.json()
+  const { name, contact_email, contact_phone, contact_address, account_number, notes } = await req.json()
   if (!name?.trim()) return json({ error: 'Name is required' }, 400)
   const id = newId()
   await env.DB.prepare(
-    'INSERT INTO vendors (id, tenant_id, name, contact_email, contact_phone, contact_address) VALUES (?, ?, ?, ?, ?, ?)'
-  ).bind(id, tid, name.trim(), contact_email || null, contact_phone || null, contact_address || null).run()
+    'INSERT INTO vendors (id, tenant_id, name, contact_email, contact_phone, contact_address, account_number, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+  ).bind(id, tid, name.trim(), contact_email || null, contact_phone || null, contact_address || null, account_number || null, notes || null).run()
   const vendor = await env.DB.prepare('SELECT * FROM vendors WHERE id = ?').bind(id).first()
   return json({ vendor }, 201)
 }
@@ -50,11 +50,11 @@ export async function updateVendor(req, env, id) {
   const { error } = await requirePermission(req, env, 'can_manage_tenant')
   if (error) return error
   const tid = await tenantId(req, env)
-  const { name, contact_email, contact_phone, contact_address } = await req.json()
+  const { name, contact_email, contact_phone, contact_address, account_number, notes } = await req.json()
   if (!name?.trim()) return json({ error: 'Name is required' }, 400)
   await env.DB.prepare(
-    'UPDATE vendors SET name = ?, contact_email = ?, contact_phone = ?, contact_address = ? WHERE id = ? AND tenant_id = ?'
-  ).bind(name.trim(), contact_email || null, contact_phone || null, contact_address || null, id, tid).run()
+    'UPDATE vendors SET name = ?, contact_email = ?, contact_phone = ?, contact_address = ?, account_number = ?, notes = ? WHERE id = ? AND tenant_id = ?'
+  ).bind(name.trim(), contact_email || null, contact_phone || null, contact_address || null, account_number || null, notes || null, id, tid).run()
   return json({ message: 'Updated' })
 }
 
